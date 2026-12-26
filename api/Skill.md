@@ -107,12 +107,6 @@ protected Skill(SkillType type, Character? character = null)
 
 `CastAnywhere`、`CastRange` 与 `IsNonDirectional` 是可设置的非虚属性，在构造函数中赋值。全选优先于目标数量、范围中心与目标周围扩散，仍执行目标合法性检查。JSON 分开保存原始配置与全选标志，关闭全选后恢复配置射程与方向性。详见 [全选目标](../guide/skills.md#全选目标)。
 
-## 豁免
-
-| 属性 | 类型 | 说明 |
-|---|---|---|
-| `EffectForExemptionCheck` | `Effect?` | 指定用于豁免检定的特效（豁免成功则整个技能失效） |
-
 ## 关系属性
 
 | 属性 | 类型 | 说明 |

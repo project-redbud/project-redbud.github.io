@@ -85,6 +85,16 @@ var queue = new MixGamingQueue(characters, Console.WriteLine)
 | `AGItoEvadeRateMultiplier` | 0.00175 | 每 1 敏捷 + 0.175% 闪避率 |
 | `AGItoExemptionRateMultiplier` | 0.001 | 每 1 敏捷 + 0.1% 敏捷豁免率 |
 
+## 豁免减免
+
+| 属性 | 默认值 | 说明 |
+|---|---|---|
+| `ExemptionDurationReduceMinPercent` | 5 | 持续型豁免成功时减少持续时间的最小百分比（含端点） |
+| `ExemptionDurationReduceMaxPercent` | 20 | 持续型豁免成功时减少持续时间的最大百分比（含端点） |
+| `ExemptionTurnReduce` | 1 | 回合型豁免成功时减少的持续回合数 |
+
+> Effect 上的同名虚拟属性在构造时取这些默认值，可逐特效覆盖。
+
 ## 战斗基础值
 
 | 属性 | 默认值 | 说明 |

@@ -63,7 +63,11 @@ public Effect()
 |---|---|---|---|
 | `Exemptable` | `bool` | — | 是否可被属性豁免（只读） |
 | `ExemptionType` | `PrimaryAttribute` | 自动判定 | 豁免所需属性类型 |
-| `ExemptDuration` | `bool` | false | 豁免是否减少持续时间 |
+| `ExemptDuration` | `bool` | false | 是否在自身回合开始时进行持续豁免检定（开关，不决定按时间或按回合） |
+| `ExemptOnApply` | `bool` | false | 是否在施加时自动进行豁免检定；通过后按本特效分别抵消，不影响同技能的其他特效 |
+| `ExemptionDurationReduceMinPercent` | `int` | 平衡常数（5） | 持续型豁免成功时减少持续时间的最小百分比（含端点），可逐特效覆盖 |
+| `ExemptionDurationReduceMaxPercent` | `int` | 平衡常数（20） | 持续型豁免成功时减少持续时间的最大百分比（含端点），可逐特效覆盖 |
+| `ExemptionTurnReduce` | `int` | 平衡常数（1） | 回合型豁免成功时减少的持续回合数，可逐特效覆盖 |
 | `ExemptionDescription` | `string` | — | 豁免性文字说明 |
 | `IgnoreImmune` | `ImmuneType` | `None` | 可无视的免疫类型 |
 
@@ -242,7 +246,7 @@ public Effect()
 |---|---|
 | `DamageToEnemy(actor, enemy, DamageType, MagicType, damage, options?)` | 造成伤害（走完整伤害计算流程，返回 `DamageRecord`） |
 | `HealToTarget(actor, target, heal, canRespawn, triggerEffects)` | 治疗目标 |
-| `CheckExemption(caster, target, this)` | 豁免检定（true = 豁免成功） |
+| `CheckExemption(caster, target, this)` | 豁免检定（true = 豁免成功；按当前特效分别判定） |
 | `CheckSkilledImmune(character, target, skill, item?)` | 技能免疫检定 |
 | `InterruptCasting(caster, interrupter)` | 打断目标施法 |
 | `Dispel(dispeller, target, isEnemy)` | 执行驱散 |

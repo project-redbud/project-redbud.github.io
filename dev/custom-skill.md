@@ -25,11 +25,6 @@ public class ExampleSkill : Skill
     public override double CD => 20;
     public override double HardnessTime { get; set; } = 8;
 
-    // 豁免检定方式一：设置 EffectForExemptionCheck
-    // 豁免成功则整个技能失效（包括伤害）
-    public override Effect? EffectForExemptionCheck =>
-        Effects.FirstOrDefault(e => e is ExampleInterruptCastingEffect);
-
     public ExampleSkill(Character? c = null) : base(SkillType.Skill, c)
     {
         // 特效1：基于攻击力的物理伤害（带基础数值 + 等级成长）
@@ -90,7 +85,7 @@ public class ExampleDamageBasedOnATKWithBasicDamage : Effect
 }
 ```
 
-### 打断施法特效（豁免检定方式二）
+### 打断施法特效（自动豁免）
 
 ```csharp
 public class ExampleInterruptCastingEffect : Effect
@@ -100,6 +95,7 @@ public class ExampleInterruptCastingEffect : Effect
     public ExampleInterruptCastingEffect(Skill skill) : base(skill)
     {
         GamingQueue = skill.GamingQueue;
+        ExemptOnApply = true;
     }
 
     public override void OnSkillCasted(SkillCastContext ctx)
@@ -107,10 +103,7 @@ public class ExampleInterruptCastingEffect : Effect
         if (ctx.Trigger is not Character caster) return;
         foreach (Character target in ctx.Targets)
         {
-            // 方式二：手动调用 CheckExemption
-            // 只对该特效有效，不影响同技能的其他特效（伤害不会丢失）
-            if (!CheckExemption(caster, target, this))
-                InterruptCasting(target, caster);
+            InterruptCasting(target, caster);
         }
     }
 }
@@ -415,7 +408,7 @@ public class ExampleSuperSkillEffect(Skill skill) : Effect(skill)
 
 | 方式 | 设置位置 | 豁免成功后果 |
 |---|---|---|
-| 方式一：`EffectForExemptionCheck` | `Skill` 属性 | **整个技能失效**（含伤害等所有特效） |
-| 方式二：`CheckExemption()` | `Effect.OnSkillCasted` 内手动调用 | **只跳过该特效**（不影响其他特效） |
+| 自动：`ExemptOnApply = true` | `Effect` 属性 | 技能命中后对本特效逐个目标检定，通过的目标不施加该特效（不影响其他特效） |
+| 手动：`CheckExemption()` | `Effect.OnSkillCasted` 内调用 | 只跳过该特效（不影响其他特效）；适合先做概率判定、命中后再检定的特效 |
 
-> 方式二更安全——伤害不会因为豁免失败而丢失。
+> 两种方式都只抵消当前特效，不会让整个技能失效。
