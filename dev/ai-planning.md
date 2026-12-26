@@ -42,7 +42,7 @@ static void ConfigureAI(GamingQueue queue)
 
 随机决策序号不因换图或开关归零。同种子、同输入及同操作序列可重放；不同局面不要求产生相同行动。直接 `new AIController(queue, map)` 的独立实例保持显式地图绑定，队列换图不会更新它。宿主需同步换图与决策操作。
 
-`WeightedNearBest` 使用队列种子派生随机数；技能数量不会直接放大技能类别的权重。`ScoreTolerance` 是绝对分差，不是百分比。`Deterministic` 不给评分添加随机数，动作执行中的命中、伤害等随机过程仍按游戏规则运行。
+`WeightedNearBest` 使用队列种子派生的 SplitMix64 随机源；技能数量不会直接放大技能类别的权重。随机同值与目标排序优先使用队列稳定入场序号 `QueueEntryOrder`，再以角色 `Guid` 兜底，不依赖并行容器的枚举顺序。`ScoreTolerance` 是绝对分差，不是百分比。`Deterministic` 不给评分添加随机数，动作执行中的命中、伤害等随机过程仍按游戏规则运行。
 
 ## 语义估值
 

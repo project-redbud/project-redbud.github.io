@@ -10,7 +10,7 @@
 
 ```csharp
 // 无角色列表（后续用 InitCharacters 加载）
-// enableAI：是否启用内置 AI 控制器；seed：确定性随机种子（null 时随机生成）
+// enableAI：是否启用内置 AI 控制器；seed：确定性随机种子（null 时随机生成，内部使用 SplitMix64Random）
 public GamingQueue(Action<string>? writer = null, GameMap? map = null, bool enableAI = true, int? seed = null)
 
 // 带角色列表
@@ -26,8 +26,8 @@ public GamingQueue(List<Character> characters, Action<string>? writer = null, Ga
 | `GameplayEquilibriumConstant` | `EquilibriumConstant` | 游戏平衡常数（规则见 [EquilibriumConstant](./EquilibriumConstant.md)） |
 | `WriteLine` | `Action<string>` | 日志输出委托（只读） |
 | `IsDebug` | `bool` | 调试模式 |
-| `Seed` | `int` | 确定性随机种子（只读；复现对局时传入相同 seed 可得到相同随机序列） |
-| `Random` | `Random` | 队列的确定性随机数（只读；角色/技能/特效绑定队列后经 `Random` 属性共享同一实例） |
+| `Seed` | `int` | 确定性随机种子（只读；复现对局时传入相同 seed 可得到相同随机序列；未指定时随机生成一次并记录在 `RoundRecord.Seed`） |
+| `Random` | `Random` | 队列的确定性随机数（只读；由 `Seed` 构造 `SplitMix64Random`，角色/技能/特效绑定队列后经 `Random` 属性共享同一实例） |
 | `EnableAI` | `bool` | 是否启用内置 AI 控制器；false 时入口返回 null 并清空短期规划状态，内部实例、配置与订阅保留 |
 | `AI` | `AIController?` | 当前控制器，关闭 AI 时为 null；配置模式与评估事件见 [AIController](./AIController.md) |
 | `Guid` | `Guid` | 本队列唯一标识（外发数据包的 `g` 字段） |
@@ -77,15 +77,27 @@ public GamingQueue(List<Character> characters, Action<string>? writer = null, Ga
 | `CheckpointInterval` | `int` | 状态检查点生成间隔（回合数），默认 50；0 或负数不生成 |
 | `RoundRecordSink` | `IRoundRecordSink?` | 回合记录外发通道（见 [即时外发](../dev/outbound.md)） |
 
+## 角色身份与稳定入场序号
+
+`Character.Guid` 在进入对局时按本局 `Seed` 与单调递增的分配序号派生，同一 `Seed` 且分配顺序一致时得到相同 Guid 序列：
+
+- `InitCharacters(characters, regenerateGuids = true)` 为参战角色派生身份；`regenerateGuids = false` 时保留原 Guid，但仍占用分配序号，避免随后分配的身份与已有角色冲突。
+- `AllocateCharacterGuid()` 只分配下一个确定性 Guid 值，不写入角色；`AssignCharacterIdentity(Character)` 为角色绑定本局身份，重复调用保持首次结果并返回当前 Guid。
+- 运行期新建角色（如召唤物）首次进入地图（`GameMap.SetCharacterCurrentGrid` / `RemoveCharacter`）或行动顺序表（`AddCharacter`）时，由队列自动分配身份并写入 `Character.Guid`；`GameMap.Characters`、`Grid.Characters` 与队列内的字典均以角色 Guid 为键，对已分配身份的角色再次放入地图或队列不会改写 Guid。
+- 分配身份时同时写入本局稳定入场序号；AI 全体目标、随机同值兜底、规划目标排序与决策同分候选比较优先使用该序号，未绑定队列的角色再按 Guid 兜底。
+- 分配给角色的 Guid 用于对局内身份与哈希键，不是跨局持久化主键。
+
 ## 主要方法
 
 ### 队列框架
 
 | 方法 | 说明 |
 |---|---|
-| `InitCharacters(List<Character> characters, bool regenerateGuids = true)` | 初始化角色列表（复制原角色、初始化统计/助攻） |
+| `InitCharacters(List<Character> characters, bool regenerateGuids = true)` | 初始化角色列表（复制原角色、按种子派生身份、初始化统计/助攻） |
+| `AllocateCharacterGuid()` | 分配下一个确定性角色身份 Guid（不写入角色） |
+| `AssignCharacterIdentity(Character)` | 为角色绑定本局身份并返回当前 Guid（已绑定则保持原值） |
 | `InitActionQueue()` | 初始化行动顺序表（按速度排位，规则见 [行动顺序表 - 排位顺序](../guide/action-queue.md#排位顺序)） |
-| `AddCharacter(Character, double hardnessTime, bool isCheckProtected = true)` | 添加角色到队列（含插队保护） |
+| `AddCharacter(Character, double hardnessTime, bool isCheckProtected = true)` | 添加角色到队列（含插队保护；未分配身份时自动绑定） |
 | `RemoveCharacterFromQueue(params IEnumerable<Character>)` | 移出队列，并清理吟唱、预释放、协同上下文及顺延奖励 |
 | `ClearQueue()` | 清空队列 |
 | `DisplayQueue()` | 输出队列信息 |
@@ -130,8 +142,8 @@ public GamingQueue(List<Character> characters, Action<string>? writer = null, Ga
 |---|---|
 | `DamageToEnemy(actor, enemy, damage, isNormalAttack, ...)` | 造成伤害（完整流程：增伤→免疫→闪避→暴击→防御→护盾，规则见 [伤害计算](../guide/damage.md)） |
 | `HealToTarget(actor, target, heal, ...)` | 治疗目标 |
-| `DeathCalculation(killer, death)` | 死亡结算（规则见 [死亡机制](../guide/characters-death.md)） |
-| `DeathCalculationByTeammate(killer, death)` | 队友击杀的死亡结算 |
+| `DeathCalculation(killer, death)` | 死亡结算（含击杀奖励分成、等级/经济差补偿、终结连杀、第一滴血与播报；规则见 [死亡机制](../guide/characters-death.md)） |
+| `DeathCalculationByTeammate(killer, death)` | 队友击杀的死亡结算（反补惩罚并扣减 `Credits`） |
 | `DealWithCharacterDied(killer, death, assists)` | 处理角色死亡（击杀/助攻/统计） |
 | `CalculatePhysicalDamage(...)` / `CalculateMagicalDamage(...)` | 物理/魔法伤害计算（返回 `DamageResult`） |
 | `CalculateCharacterDamageStatistics(...)` | 更新角色伤害统计 |
@@ -216,7 +228,7 @@ public GamingQueue(List<Character> characters, Action<string>? writer = null, Ga
 | `AfterCharacterAction(Character, CharacterActionType)` | 角色行动后 |
 | `AfterCharacterDecision(Character, DecisionPoints)` | 角色决策完成后 |
 | `OnDeathCalculation(Character, Character)` / `AfterDeathCalculation(Character, Character?, Character[])` | 死亡结算前后（内置胜利判定：队列中全部同阵营即游戏结束） |
-| `GetRespawnTime(Character, int times)` | 复活时间 |
+| `GetRespawnTime(Character, int times)` | 复活时间：`Round2Digits(Min(RespawnTimeMax, Level * RespawnTimeLevelFactor + times * RespawnTimeTimesFactor + Max(0, 死者连杀数 - 1) * RespawnTimeExtraPerKillStreak))`，配置见 [EquilibriumConstant](./EquilibriumConstant.md#复活与硬直) |
 | `GetCharacterTeamName(Character)` | 团队模式返回队伍名 |
 | `AfterSendRoundEndData()` | 回合结束后额外外发（团队模式在此外发团队数据） |
 | `ProcessCharacterDeath()` | 处理角色死亡 |
@@ -224,6 +236,23 @@ public GamingQueue(List<Character> characters, Action<string>? writer = null, Ga
 | `GrantRoundRewards(Character)` | 回合开始发放回合奖励（返回本回合实际发放的奖励） |
 | `SettleRoundRewards(Character, List<Skill>)` | 回合结束结算奖励（含吟唱顺延规则） |
 | `WillPreCastSuperSkill()` | 预释放爆发技处理 |
+| `AnnounceKill(KillAnnouncementContext)` | 击杀一阶段播报（杀死了/终结了） |
+| `AnnounceKillStreak(KillStreakAnnouncementContext)` | 击杀二阶段播报（连杀数大于 1） |
+| `AnnounceFirstBlood(FirstBloodAnnouncementContext)` | 全场首次击杀播报 |
+| `AnnounceTeammateKill(TeammateKillAnnouncementContext)` | 击杀队友（反补）播报 |
+
+## 击杀播报
+
+击杀播报分为四个可独立重写的 `protected virtual` 方法；默认实现把文本写入 `RoundRecord`、当前操作消息与 `WriteLine`，重写可自定义文案或屏蔽播报，不影响金币、统计与连杀计数。上下文位于 `FunGame.Core.Model.Framework`。
+
+| 方法 | 上下文记录字段 | 时机 | 默认写入字段 |
+|---|---|---|---|
+| `AnnounceKill` | `KillAnnouncementContext`：`Killer`、`Death`、`Assists`、`Reward`、`IsShutdown`、`DeathContinuousKilling` | 一阶段（杀死了/终结了），`Reward` 为一阶段奖励，不含第一滴血 | `RoundRecord.DeathContinuousKilling` |
+| `AnnounceKillStreak` | `KillStreakAnnouncementContext`：`Killer`、`Kills` | 二阶段（完成了一次/正在/已经），连杀数大于 1 | `RoundRecord.ActorContinuousKilling` |
+| `AnnounceFirstBlood` | `FirstBloodAnnouncementContext`：`Killer`、`Death`、`Bonus` | 全场首次击杀 | `RoundRecord.ActorContinuousKilling` |
+| `AnnounceTeammateKill` | `TeammateKillAnnouncementContext`：`Killer`、`Death`、`Penalty` | 击杀队友（反补） | `RoundRecord.DeathContinuousKilling` |
+
+奖金分配与复活公式见 [死亡机制](../guide/characters-death.md)。
 
 ## 即时外发
 

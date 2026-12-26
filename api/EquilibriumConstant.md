@@ -137,6 +137,38 @@ var queue = new MixGamingQueue(characters, Console.WriteLine)
 
 这三个协同与失败常数独立配置。回合内目标丢失使用补偿上限，回合外目标丢失与主动打断的规则见 [魔法](../guide/skills-magic.md#吟唱终止)。
 
+## 复活与硬直
+
+| 属性 | 类型 | 默认值 | 说明 |
+|---|---|---|---|
+| `RespawnTimeMax` | `double` | 30 | 复活倒计时上限 |
+| `RespawnTimeLevelFactor` | `double` | 0.15 | 复活倒计时的角色等级系数 |
+| `RespawnTimeTimesFactor` | `double` | 0.87 | 每次已复活次数增加的复活时间 |
+| `RespawnTimeExtraPerKillStreak` | `double` | 1 | 死者连杀数大于 1 时，每多 1 次连杀增加的复活时间 |
+| `InitialRespawnTime` | `double` | 5 | 开局时已死亡角色的复活倒计时 |
+| `RespawnHardnessTime` | `double` | 5 | 复活后获得的硬直时间 |
+
+复活公式与结算顺序见 [死亡机制](../guide/characters-death.md)。
+
+## 击杀奖励
+
+| 属性 | 类型 | 默认值 | 说明 |
+|---|---|---|---|
+| `KillRewardBase` | `int` | 300 | 击杀奖励基础奖金池 |
+| `KillRewardTotalMax` | `int` | 425 | 击杀奖励总池上限 |
+| `AssistRewardMax` | `int` | 320 | 单个助攻者或击杀者分得的奖励上限 |
+| `AssistMinContribution` | `double` | 0.1 | 非伤害辅助的最低贡献占比 |
+| `AssistDamageWindow` | `double` | 30 | 伤害助攻的计入时间窗口 |
+| `AssistNonDamageWindow` | `double` | 20 | 非伤害辅助的计入时间窗口 |
+| `LevelDifferenceRewardPerLevel` | `int` | 10 | 击杀者/助攻者与死者的每级等级差奖励 |
+| `EarnedMoneyDifferenceRewardRate` | `double` | 0.25 | 死者已赚金币高于获得者时按差额计算的补偿比例 |
+| `EarnedMoneyDifferenceRewardMax` | `int` | 300 | 经济差补偿上限 |
+| `ShutdownRewardPerStreak` | `int` | 60 | 终结连杀目标时每层连杀系数增加的奖励 |
+| `FirstBloodBonus` | `int` | 200 | 第一滴血额外奖励 |
+| `TeammateKillPenalty` | `int` | 200 | 击杀队友的惩罚金额 |
+
+奖励分配与反补规则见 [死亡机制](../guide/characters-death.md)，播报重写见 [GamingQueue](./GamingQueue.md#击杀播报)。
+
 ## 武器属性速查
 
 | 武器 | 倍率 | 倍率成长 | 硬直 | 距离 |

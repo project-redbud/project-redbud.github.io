@@ -5,7 +5,7 @@ GamingQueue 通过 **38 个事件** 将整个游戏循环暴露给外部，让�
 > 参考项目：`FunGame.Testing/Desktop/GameMapTesting` — WPF 实现的完整回合制演示，展示了所有事件的 UI 绑定模式。
 
 ::: info 事件参数
-除 `SelectChainActionEvent` 接收回合角色与申请列表外，事件委托均接收单一**参数上下文对象**，队列实例从 `ctx.Queue` 获取，主角色从 `ctx.Trigger` 获取。上下文类与特效钩子共享同一族，详见 [HookContext 参数上下文族](../api/HookContext.md)。
+除 `SelectChainActionEvent` 接收回合角色与申请列表外，事件委托均接收单一**参数上下文对象**，队列实例从 `ctx.Queue` 获取，主角色从 `ctx.Trigger` 获取。上下文类与特效钩子共享同一族，并都带有 `Frame` 动作帧快照，详见 [HookContext 参数上下文族](../api/HookContext.md)。
 :::
 
 ---

@@ -17,7 +17,7 @@ public Character()
 | 属性 | 类型 | 说明 |
 |---|---|---|
 | `Id` | `long` | 唯一标识符 |
-| `Guid` | `Guid` | 全局唯一标识（默认新生成） |
+| `Guid` | `Guid` | 全局唯一标识（默认新生成；进入对局时由所属队列按本局 `Seed` 与分配序号派生） |
 | `Name` / `FirstName` / `NickName` | `string` | 姓 / 名 / 昵称 |
 | `User` | `User` | 所属玩家 |
 | `Profile` | `CharacterProfile` | 角色档案 |
@@ -32,7 +32,7 @@ public Character()
 | `Class` | `CharacterClass` | 职业计划（职业规划系统挂载点，见 [ClassPlanner](./ClassPlanner.md)） |
 
 ::: info 相等语义
-`Equals` / `GetHashCode` 基于 **`Guid`**。不同对象具有相同 Guid 时仍然相等；`Character.Copy()` 保留 Guid，副本与原角色会被 Dictionary / HashSet 视为同一个键。战斗初始化默认重新生成参战 Guid，详见 [GamingQueue](./GamingQueue.md)。
+`Equals` / `GetHashCode` 基于 **`Guid`**。不同对象具有相同 Guid 时仍然相等；`Character.Copy()` 保留 Guid，且不继承“已分配对局身份”标记；副本与原角色会被 Dictionary / HashSet 视为同一个键。战斗初始化默认按种子派生新的参战 Guid；运行期新角色首次进入地图或行动顺序表时由队列自动分配身份，详见 [GamingQueue](./GamingQueue.md#角色身份与稳定入场序号)。
 :::
 
 ## 决策策略

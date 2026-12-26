@@ -99,7 +99,7 @@ public class ExampleInterruptCastingEffect : Effect
         {
             foreach (Character target in ctx.Targets)
             {
-                // 手动调用豁免检定——只对该特效有效
+                // 手动调用豁免检定——只对该特效有效；适合先做概率判定、命中后再检定的特效
                 if (!CheckExemption(caster, target, this))
                 {
                     InterruptCasting(target, caster);
@@ -109,6 +109,8 @@ public class ExampleInterruptCastingEffect : Effect
     }
 }
 ```
+
+> 若特效本身不需要前置概率判定，也可以把 `ExemptOnApply` 设为 `true`，由 `Skill.OnSkillCasted` 在技能命中后按特效逐个目标自动检定；两种方式都只抵消当前特效，不会让整个技能失效。详见 [自定义技能 - 两种豁免检定方式对比](./custom-skill.md#两种豁免检定方式对比)。
 
 ---
 
