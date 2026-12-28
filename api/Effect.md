@@ -155,7 +155,7 @@ public Effect()
 |---|---|---|---|
 | `AlterEPAfterDamage(DamageContext)` | BaseEP | 造成伤害后修改获得的 EP | `AlterEPResult` |
 | `AlterEPAfterGetDamage(DamageContext)` | BaseEP | 受到伤害后修改获得的 EP | `AlterEPResult` |
-| `BeforeApplyRecoveryAtTimeLapsing(TimeLapseContext)` | HR/MR | 时间流逝回复前 | `BeforeApplyRecoveryResult`（CancelRecovery/HROverride/MROverride） |
+| `BeforeApplyRecoveryAtTimeLapsing(TimeLapseContext)` | HR/MR/ER | 时间流逝回复前 | `BeforeApplyRecoveryResult`（CancelRecovery/HROverride/MROverride/EROverride） |
 
 ### 检定：闪避 / 暴击
 

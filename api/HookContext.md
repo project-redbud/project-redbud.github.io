@@ -91,7 +91,7 @@ public class HookContext(IGamingQueue? queue, Character? trigger)
 | `LifestealContext` | Enemy、Damage、Steal、**SourceSkill、SourceItem、SourceEffect、IsNormalAttack、DamageType、MagicType** | `BeforeLifesteal`、`AfterLifesteal` | — |
 | `DeathContext` | Killer、HasMaster、ContinuousKilling、EarnedMoney、Assists、**DeathGrid、DeathTime、KillingBlow** | `AfterDeathCalculation` | `DeathCalculationEvent`、`DeathCalculationByTeammateEvent`、`CharacterDeathEvent` |
 | `DispelContext` | Target、Effect、DispellerEffect、IsEnemy、**SourceSkill、SourceEffect** | `OnDispellingEffect`、`OnEffectIsBeingDispelled` | — |
-| `TimeLapseContext` | Grid、Elapsed、HR、MR | `BeforeApplyRecoveryAtTimeLapsing`、`OnTimeElapsed` | — |
+| `TimeLapseContext` | Grid、Elapsed、HR、MR、ER | `BeforeApplyRecoveryAtTimeLapsing`、`OnTimeElapsed` | — |
 | `InquiryContext` | DP、Options、**Response（public set）** | `OnCharacterInquiry` | `CharacterInquiryEvent` |
 | `ImmuneContext` | Target、Source、Skill、Item、Effect、IsEvade、ThrowingBonus | `OnImmuneCheck`、`OnExemptionCheck` | `CharacterImmunedEvent`、`CharacterExemptionEvent` |
 | `ActionContext` | DP、ActionType、Record、**Skill、Item、Targets、TurnActor、ChainActionRequestId、ActionIndex** | `OnCharacterActionStart`、`OnCharacterActionTaken`、`OnCharacterDecisionCompleted` | `CharacterActionTakenEvent`、`CharacterDecisionCompletedEvent`、`CharacterDoNothingEvent`、`CharacterGiveUpEvent` |
@@ -152,6 +152,7 @@ public class HookContext(IGamingQueue? queue, Character? trigger)
 | `ItemUseContext` | `MPCost`、`EPCost`、`RemainUseTimes` | 本次使用实际扣除的 MP / EP（免费或无消耗为 0），以及使用结算后的剩余次数 |
 | `DispelContext` | `SourceSkill`、`SourceEffect` | 执行驱散的来源技能与特效；`SourceEffect` 与 `DispellerEffect` 同值 |
 | `MoveContext` | `OriginGrid` | 移动前起始格快照；无地图或无法确定起点时为 `null` |
+| `TimeLapseContext` | `HR`、`MR`、`ER` | 本回合生命 / 魔法 / 能量回复量（按上限钳制后的请求量）；`BeforeApplyRecoveryAtTimeLapsing` 可经 `HROverride` / `MROverride` / `EROverride` 覆盖 |
 
 ## RoundRewardContext
 

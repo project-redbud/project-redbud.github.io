@@ -27,7 +27,7 @@
 | `AlterEPResult` | `AlterEPAfterDamage` / `AlterEPAfterGetDamage` | `BaseEP?`（覆盖后者胜，可 `ctx.BaseEP * 1.5` 链式） |
 | `AlterHardnessTimeResult` | `AlterHardnessTimeAfterNormalAttack` / `AfterCastSkill` | `Factor`(连乘)、`ClearHardnessTime`(OR，清零硬直并解除插队保护)、`OverrideCheckProtected?` |
 | `AlterHealValueResult` | `AlterHealValueBeforeHealToTarget` | `HealDelta`(SUM)、`AllowRespawn`(OR) |
-| `BeforeApplyRecoveryResult` | `BeforeApplyRecoveryAtTimeLapsing` | `CancelRecovery`(OR)、`HROverride?`/`MROverride?` |
+| `BeforeApplyRecoveryResult` | `BeforeApplyRecoveryAtTimeLapsing` | `CancelRecovery`(OR)、`HROverride?`/`MROverride?`/`EROverride?` |
 | `BeforeApplyTrueDamageResult` | `BeforeApplyTrueDamage` | `NullifyDamage`(OR) |
 | `BeforeCriticalCheckResult` | `BeforeCriticalCheck` | `SkipCriticalCheck`(OR)、`ThrowingBonusDelta`(SUM) |
 | `BeforeEvadeCheckResult` | `BeforeEvadeCheck` | `SkipEvadeCheck`(OR)、`ThrowingBonusDelta`(SUM) |

@@ -148,7 +148,12 @@ double strength = character.STR;
 | `Ex*3` / `Ex*FromEx*` | 只读 | 百分比派生与核心属性来源 |
 | `ExSPD` | 可读写 | 额外行动速度 |
 | `ExEvadeRate` | 可读写 | 额外闪避率 |
-| `PhysicalPenetration` | 可读写 | 物理穿透 |
+| `ExPDR` | 可读写 | 额外物理伤害减免（可为负） |
+| `FPDR` / `FMDR` | 可读写 | 固定物理 / 魔法伤害减免（不允许负值） |
+| `DEFPenetration` | 可读写 | 固定物理护甲穿透（不允许负值） |
+| `DEFPenetrationPercentage` | 可读写 | 百分比物理护甲穿透（限制 0 至 1） |
+| `PhysicalPenetration` | 可读写 | 物理穿透（直接穿透物理伤害减免，限制 0 至 1） |
+| `ER` | 可读写 | 能量回复速率 |
 
 ---
 

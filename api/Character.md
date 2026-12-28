@@ -126,8 +126,13 @@ public Character()
 | `ExDEF3` | `double` | 额外护甲（只读）：`BaseDEF × ExDEFPercentage` |
 | `ExDEFPercentage` | `double` | 额外护甲百分比 |
 | `DEF` | `double` | 总护甲（只读）：`BaseDEF + ExDEF` |
-| `ExPDR` | `double` | 额外物理伤害减免 |
-| `MDF` | `MagicResistance` | 魔法抗性（按魔法属性区分） |
+| `PDR` | `double` | 物理伤害减免（只读）：`Min(1, DEF / (DEF + DEFReductionFactor) + ExPDR)`，允许负值 |
+| `ExPDR` | `double` | 额外物理伤害减免，允许负值 |
+| `FPDR` | `double` | 固定物理伤害减免，不允许负值，在百分比减伤后扣除 |
+| `FMDR` | `double` | 固定魔法伤害减免，不允许负值，在抗性减伤后扣除 |
+| `MDF` | `MagicResistance` | 魔法抗性（按魔法属性区分），允许负值 |
+| `DEFPenetration` | `double` | 固定物理护甲穿透，不允许负值 |
+| `DEFPenetrationPercentage` | `double` | 百分比物理护甲穿透，限制在 0 至 1 |
 
 ## 回复体系
 
@@ -139,7 +144,7 @@ public Character()
 | `InitialMR` | `double` | 初始魔法回复（可设置） |
 | `MR` | `double` | 魔法回复（只读）：`Math.Max(0, InitialMR + INT × 0.1 + ExMR)` |
 | `ExMR` | `double` | 额外魔法回复 |
-| `ER` | `double` | 能量回复 |
+| `ER` | `double` | 能量回复速率（无基础值，由技能或物品提供）；时间流逝按 `ER × elapsed` 回复 EP |
 
 ## 核心属性
 
@@ -165,10 +170,12 @@ public Character()
 
 ### 属性持久化
 
-Character 与 Unit 使用相同的可写属性字段。JSON 保存 `Initial*`、成长值、固定点数 `Ex*2`、比例 `Ex*Percentage` 及当前 HP / MP / EP。
+Character 与 Unit 使用相同的可写属性字段。JSON 保存 `Initial*`、成长值、固定点数 `Ex*2`、比例 `Ex*Percentage`、额外减伤与穿透等属性（含 `ExPDR`、`FPDR`、`FMDR`、`DEFPenetration`、`DEFPenetrationPercentage`）、`ER` 及当前 HP / MP / EP。
 `Base*`、聚合 `Ex*`、派生 `Ex*3` 和 `FromEx*` 来源属性由配置实时计算。
 Unit 类型入口读取为 Unit；Character 类型入口读取为 Character。
 当前资源在配置读完后回填，提高资源上限不会自动补满当前资源。
+
+角色与 Unit 的属性面板在 `ER > 0` 时会在「魔法回复」后换行显示「能量回复」。
 
 公式中的数值采用默认平衡常数；运行时以角色的 `GameplayEquilibriumConstant` 配置为准。
 
@@ -196,8 +203,8 @@ Unit 类型入口读取为 Unit；Character 类型入口读取为 Character。
 | `ExCritDMG` | `double` | 额外暴击伤害 |
 | `ExEvadeRate` | `double` | 额外闪避率 |
 | `Lifesteal` | `double` | 生命偷取 |
-| `PhysicalPenetration` | `double` | 物理穿透（可读写，限制在 0 至 1） |
-| `MagicalPenetration` | `double` | 魔法穿透（可读写，限制在 0 至 1） |
+| `PhysicalPenetration` | `double` | 物理穿透（可读写，限制在 0 至 1；直接穿透含 `ExPDR` 的物理伤害减免） |
+| `MagicalPenetration` | `double` | 魔法穿透（可读写，限制在 0 至 1；直接作用于魔法抗性） |
 | `CritRate` / `EvadeRate` | `double` | 暴击率 / 闪避率，只读，限制在 0 至 1 |
 | `CritDMG` | `double` | 暴击伤害倍率，只读，不统一钳制 |
 | `Shield` | `Shield` | 护盾 |
@@ -221,7 +228,7 @@ Unit 类型入口读取为 Unit；Character 类型入口读取为 Character。
 | 方法 | 说明 |
 |---|---|
 | `Recovery(double EP = -1)` | 回满 HP / MP；EP = -1 时保持当前能量，传入其他值时设置能量 |
-| `Recovery(int time, double EP = -1)` | 按时间流逝恢复（生命/魔法回复 × 时间） |
+| `Recovery(int time, double EP = -1)` | 按时间流逝恢复：`HP += HR × time`、`MP += MR × time`、`EP += ER × time`；传入 `EP` 时最后覆盖能量 |
 | `Recovery(double pastHP, double pastMP, double pastMaxHP, double pastMaxMP)` | 对应旧资源与旧上限均大于 0 时，按原比例回填到当前上限；否则不修改该资源 |
 
 ### 装备

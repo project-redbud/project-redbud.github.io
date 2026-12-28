@@ -107,7 +107,7 @@ public GamingQueue(List<Character> characters, Action<string>? writer = null, Ga
 | 方法 | 说明 |
 |---|---|
 | `NextCharacter()` | 获取下一个可行动角色（硬直时间归零） |
-| `TimeLapse()` | 时间流逝：硬直/冷却/特效持续时间衰减，回血回蓝（规则见 [回合制系统 - 时间](../guide/turn-based.md#时间)） |
+| `TimeLapse()` | 时间流逝：硬直/冷却/特效持续时间衰减，回血回蓝回能（规则见 [回合制系统 - 时间](../guide/turn-based.md#时间)） |
 | `ProcessTurn(Character)` | 处理角色回合（触发事件，返回是否游戏结束） |
 
 普通与协同吟唱的释放均进入 `ProcessTurn` 的主循环，触发正常回合事件与奖励结算。`TurnStartEvent` 返回 false 可接管本回合并延迟释放；宿主需负责后续排队与推进。不可嵌套调用 `ProcessTurn`。

@@ -62,7 +62,7 @@ var queue = new MixGamingQueue(characters, Console.WriteLine)
 | `ATKGrowthFactor` | 0.045 | `(Lv-1) × 0.045 × InitialATK` |
 | `LevelToMPFactor` | 1.5 | `(Lv-1) × 1.5` |
 | `MPGrowthFactor` | 0.14 | `(Lv-1) × 0.14 × InitialMP` |
-| `DEFReductionFactor` | 240 | `PDR = DEF / (DEF + 240)` |
+| `DEFReductionFactor` | 240 | 护甲减免 = `DEF / (DEF + 240)`；叠加 `ExPDR` 后得到 `PDR` |
 
 ## 核心属性系数
 

@@ -12,7 +12,8 @@
 | `HP` / `MaxHP` | `double` | 当前/最大生命值 |
 | `MP` / `MaxMP` | `double` | 当前/最大魔法值 |
 | `EP` | `double` | 爆发能量 |
-| `HR` / `MR` | `double` | 生命回复 / 魔法回复 |
+| `HR` / `MR` | `double` | 生命回复 / 魔法回复速率 |
+| `ER` | `double` | 能量回复速率（`BattleStatePredictor` 用于推算 EP） |
 | `Attributes` | `Dictionary<string, string>` | 角色全部属性（属性名 → 展示值，与 `Character.GetInfo()` 中出现的属性一致；由队列生成检查点时写入 `GetAttributeValues()` 的结果） |
 | `Equipments` | `Dictionary<EquipSlotType, long>` | 装备槽位 → 物品 Id |
 | `EquipmentsDetail` | `List<EquipmentStateSnapshot>` | 装备明细（含物品名与描述，序列化后可直接展示） |
