@@ -128,8 +128,8 @@ public Character()
 | `DEF` | `double` | 总护甲（只读）：`BaseDEF + ExDEF` |
 | `PDR` | `double` | 物理伤害减免（只读）：`Min(1, DEF / (DEF + DEFReductionFactor) + ExPDR)`，允许负值 |
 | `ExPDR` | `double` | 额外物理伤害减免，允许负值 |
-| `FPDR` | `double` | 固定物理伤害减免，不允许负值，在百分比减伤后扣除 |
-| `FMDR` | `double` | 固定魔法伤害减免，不允许负值，在抗性减伤后扣除 |
+| `FPDR` | `double` | 固定物理伤害减免，在百分比减伤后扣除；允许负值，负值增加受到的物理伤害 |
+| `FMDR` | `double` | 固定魔法伤害减免，在抗性减伤后扣除；允许负值，负值增加受到的魔法伤害 |
 | `MDF` | `MagicResistance` | 魔法抗性（按魔法属性区分），允许负值 |
 | `DEFPenetration` | `double` | 固定物理护甲穿透，不允许负值 |
 | `DEFPenetrationPercentage` | `double` | 百分比物理护甲穿透，限制在 0 至 1 |
